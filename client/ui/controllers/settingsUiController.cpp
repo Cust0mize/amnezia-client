@@ -338,6 +338,11 @@ bool SettingsUiController::isOnTv()
 #endif
 }
 
+bool SettingsUiController::isTvMode()
+{
+    return isOnTv() || qEnvironmentVariableIntValue("AMNEZIA_TV_MODE") == 1;
+}
+
 bool SettingsUiController::isHomeAdLabelVisible()
 {
     return m_settingsController->isHomeAdLabelVisible();

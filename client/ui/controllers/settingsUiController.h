@@ -100,6 +100,7 @@ public slots:
     void toggleDevGatewayEnv(bool enabled);
 
     bool isOnTv();
+    bool isTvMode();
 
     bool isHomeAdLabelVisible();
     void disableHomeAdLabel();

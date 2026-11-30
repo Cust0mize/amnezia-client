@@ -17,6 +17,7 @@ PageType {
     property bool isControlsDisabled: false
     property bool isTabBarDisabled: false
     property bool isTabBarShown: true
+    readonly property bool isTvMode: SettingsController.isTvMode()
     readonly property real tabBarHeight: tabBar.visible ? tabBar.height : 0
 
     Connections {
@@ -29,12 +30,14 @@ PageType {
             } else {
                 root.isTabBarShown = true
                 tabBar.setCurrentIndex(0)
-                tabBarStackView.goToTabBarPage(PageEnum.PageHome)
+                tvNavigationRail.currentIndex = 0
+                tabBarStackView.goToTabBarPage(root.isTvMode ? PageEnum.PageTvHome : PageEnum.PageHome)
             }
         }
 
         function onGoToPageSettings() {
             tabBar.setCurrentIndex(2)
+            tvNavigationRail.currentIndex = 3
             tabBarStackView.goToTabBarPage(PageEnum.PageSettings)
         }
 
@@ -97,7 +100,9 @@ PageType {
             var pageName = tabBarStackView.currentItem.objectName
             if ((pageName === PageController.getPagePath(PageEnum.PageShare)) ||
                     (pageName === PageController.getPagePath(PageEnum.PageSettings)) ||
-                    (pageName === PageController.getPagePath(PageEnum.PageSetupWizardConfigSource))) {
+                    (pageName === PageController.getPagePath(PageEnum.PageSetupWizardConfigSource)) ||
+                    (root.isTvMode && (pageName === PageController.getPagePath(PageEnum.PageSetupWizardTvTransfer) ||
+                                       pageName === PageController.getPagePath(PageEnum.PageSettingsAppSplitTunneling)))) {
                 PageController.goToPageHome()
             } else {
                 PageController.closePage()
@@ -261,12 +266,44 @@ PageType {
         }
     }
 
+    TvNavigationRail {
+        id: tvNavigationRail
+
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+
+        visible: root.isTvMode
+                 && root.isTabBarShown
+                 && tabBarStackView.depth <= 1
+                 && !(tabBarStackView.currentItem && tabBarStackView.currentItem.isTabBarHidden === true)
+        width: visible ? implicitWidth : 0
+        enabled: !root.isControlsDisabled && !root.isTabBarDisabled
+
+        onHomeSelected: {
+            tabBarStackView.goToTabBarPage(PageEnum.PageTvHome)
+            ServersUiController.setProcessedServerId(ServersUiController.defaultServerId)
+        }
+
+        onAddConfigSelected: {
+            tabBarStackView.goToTabBarPage(PageEnum.PageSetupWizardTvTransfer)
+        }
+
+        onAppsSelected: {
+            tabBarStackView.goToTabBarPage(PageEnum.PageSettingsAppSplitTunneling)
+        }
+
+        onSettingsSelected: {
+            tabBarStackView.goToTabBarPage(PageEnum.PageSettings)
+        }
+    }
+
     StackViewType {
         id: tabBarStackView
 
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.left: parent.left
+        anchors.left: tvNavigationRail.visible ? tvNavigationRail.right : parent.left
         anchors.bottom: tabBar.top
 
         enabled: !root.isControlsDisabled
@@ -284,7 +321,7 @@ PageType {
                 pagePath = PageController.getPagePath(PageEnum.PageSetupWizardStart)
             } else {
                 root.isTabBarShown = true
-                pagePath = PageController.getPagePath(PageEnum.PageHome)
+                pagePath = PageController.getPagePath(root.isTvMode ? PageEnum.PageTvHome : PageEnum.PageHome)
                 ServersUiController.setProcessedServerId(ServersUiController.defaultServerId)
             }
 
@@ -299,7 +336,8 @@ PageType {
         anchors.left: parent.left
         anchors.bottom: parent.bottom
 
-        visible: root.isTabBarShown
+        visible: !root.isTvMode
+                 && root.isTabBarShown
                  && tabBarStackView.depth <= 1
                  && !(tabBarStackView.currentItem && tabBarStackView.currentItem.isTabBarHidden === true)
 

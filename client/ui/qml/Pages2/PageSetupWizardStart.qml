@@ -14,7 +14,7 @@ import "../Components"
 PageType {
     id: root
 
-    initialFocusItem: SettingsController.isOnTv() ? startButton : root
+    initialFocusItem: SettingsController.isTvMode() ? startButton : root
 
     Item {
         id: logoArea

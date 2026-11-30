@@ -8,6 +8,8 @@
 #include <QStyleHints>
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 
 namespace
 {
@@ -61,25 +63,40 @@ bool FocusController::eventFilter(QObject *watched, QEvent *event)
 bool FocusController::handleNavigationKey(QQuickWindow *window, QKeyEvent *keyEvent)
 {
     QQuickItem *current = window->activeFocusItem() ? window->activeFocusItem() : window->contentItem();
+    const int key = keyEvent->key();
 
     bool forward = false;
-    switch (keyEvent->key()) {
+    bool isArrow = false;
+    switch (key) {
     case Qt::Key_Tab: forward = true; break;
     case Qt::Key_Backtab: forward = false; break;
     case Qt::Key_Down:
-    case Qt::Key_Right: forward = true; [[fallthrough]];
+    case Qt::Key_Right:
+        forward = true;
+        isArrow = true;
+        break;
     case Qt::Key_Up:
     case Qt::Key_Left:
-        if (wantsArrowKey(current, keyEvent->key())) {
-            return false;
-        }
+        forward = false;
+        isArrow = true;
         break;
     default: return false;
     }
 
-    sortListViewDelegates(focusChainRoot(current));
+    if (isArrow && wantsArrowKey(current, key)) {
+        return false;
+    }
 
-    QQuickItem *next = current->nextItemInFocusChain(forward);
+    QQuickItem *root = focusChainRoot(current);
+    sortListViewDelegates(root);
+
+    QQuickItem *next = nullptr;
+    if (isArrow && current != window->contentItem()) {
+        next = findSpatialTarget(root, current, key);
+    } else {
+        next = current->nextItemInFocusChain(forward);
+    }
+
     if (next && next != current) {
         next->forceActiveFocus(forward ? Qt::TabFocusReason : Qt::BacktabFocusReason);
         ensureVisible(next);
@@ -111,6 +128,87 @@ bool FocusController::wantsArrowKey(const QQuickItem *item, int key)
         return key == Qt::Key_Left || key == Qt::Key_Right;
     }
     return false;
+}
+
+void FocusController::collectFocusableItems(QQuickItem *root, QList<QQuickItem *> &out)
+{
+    if (!root || !root->isVisible() || !root->isEnabled() || root->opacity() <= 0.0) {
+        return;
+    }
+
+    if (root->activeFocusOnTab() && root->width() > 0 && root->height() > 0) {
+        out.append(root);
+    }
+
+    const QList<QQuickItem *> children = root->childItems();
+    for (QQuickItem *child : children) {
+        collectFocusableItems(child, out);
+    }
+}
+
+QQuickItem *FocusController::findSpatialTarget(QQuickItem *root, QQuickItem *current, int key)
+{
+    QList<QQuickItem *> candidates;
+    collectFocusableItems(root, candidates);
+
+    const QRectF currRect = current->mapRectToScene(current->boundingRect());
+    const QPointF currCenter = currRect.center();
+
+    QQuickItem *bestItem = nullptr;
+    qreal bestScore = std::numeric_limits<qreal>::max();
+
+    for (QQuickItem *candidate : candidates) {
+        if (candidate == current) {
+            continue;
+        }
+
+        const QRectF candRect = candidate->mapRectToScene(candidate->boundingRect());
+        const QPointF candCenter = candRect.center();
+        const qreal dx = candCenter.x() - currCenter.x();
+        const qreal dy = candCenter.y() - currCenter.y();
+
+        qreal primary = 0;
+        qreal secondary = 0;
+        bool overlappingPerpendicular = false;
+
+        switch (key) {
+        case Qt::Key_Left:
+            if (dx >= -1.0) continue;
+            primary = -dx;
+            secondary = std::abs(dy);
+            overlappingPerpendicular = candRect.top() < currRect.bottom() && candRect.bottom() > currRect.top();
+            break;
+        case Qt::Key_Right:
+            if (dx <= 1.0) continue;
+            primary = dx;
+            secondary = std::abs(dy);
+            overlappingPerpendicular = candRect.top() < currRect.bottom() && candRect.bottom() > currRect.top();
+            break;
+        case Qt::Key_Up:
+            if (dy >= -1.0) continue;
+            primary = -dy;
+            secondary = std::abs(dx);
+            overlappingPerpendicular = candRect.left() < currRect.right() && candRect.right() > currRect.left();
+            break;
+        case Qt::Key_Down:
+            if (dy <= 1.0) continue;
+            primary = dy;
+            secondary = std::abs(dx);
+            overlappingPerpendicular = candRect.left() < currRect.right() && candRect.right() > currRect.left();
+            break;
+        default:
+            return nullptr;
+        }
+
+        const qreal secondaryWeight = overlappingPerpendicular ? 1.0 : 9.0;
+        const qreal score = primary * primary + secondaryWeight * secondary * secondary;
+        if (score < bestScore) {
+            bestScore = score;
+            bestItem = candidate;
+        }
+    }
+
+    return bestItem;
 }
 
 void FocusController::sortListViewDelegates(QQuickItem *root)

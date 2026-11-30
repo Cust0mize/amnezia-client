@@ -24,6 +24,8 @@ private:
     bool handleBackKey(QQuickItem *contentItem, QKeyEvent *keyEvent);
 
     static bool wantsArrowKey(const QQuickItem *item, int key);
+    static void collectFocusableItems(QQuickItem *root, QList<QQuickItem *> &out);
+    static QQuickItem *findSpatialTarget(QQuickItem *root, QQuickItem *current, int key);
     static void sortListViewDelegates(QQuickItem *root);
     static void ensureVisible(QQuickItem *item);
     static void scrollToRange(QQuickItem *flickable, qreal start, qreal end, qreal viewSize, const char *position,

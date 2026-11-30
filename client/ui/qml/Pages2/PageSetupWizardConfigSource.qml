@@ -122,6 +122,23 @@ PageType {
                 Layout.rightMargin: 16
                 Layout.leftMargin: 16
 
+                text: qsTr("Send from phone or PC")
+                subtitle: qsTr("Scan QR code on screen to transfer a key or config over Wi-Fi")
+                badgeText: SettingsController.isTvMode() ? qsTr("Recommended") : ""
+
+                icon.source: "qrc:/images/controls/monitor.svg"
+
+                enabled: !root.isRestoringBackup
+
+                onClicked: PageController.goToPage(PageEnum.PageSetupWizardTvTransfer)
+            }
+
+            BasicCardType {
+                Layout.fillWidth: true
+                Layout.topMargin: 12
+                Layout.rightMargin: 16
+                Layout.leftMargin: 16
+
                 text: qsTr("VPN by Amnezia")
                 subtitle: qsTr("The easiest way to connect to the VPN")
 

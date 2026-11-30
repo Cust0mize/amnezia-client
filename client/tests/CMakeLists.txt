@@ -62,6 +62,15 @@ target_include_directories(test_common PUBLIC
 )
 
 if(NOT ANDROID)
+    add_executable(test_lan_config_receiver
+        testLanConfigReceiver.cpp
+    )
+
+    target_link_libraries(test_lan_config_receiver PRIVATE
+        Qt6::Test
+        test_common
+    )
+
     add_executable(test_multiple_imports
         testMultipleImports.cpp
     )
@@ -492,6 +501,7 @@ if(NOT ANDROID)
     add_test(NAME ConnectionTest                   COMMAND test_connection)
     add_test(NAME OpenSSLLibraryTest               COMMAND test_openssl_library)
     add_test(NAME LogsControllerTest               COMMAND test_logs_controller)
+    add_test(NAME LanConfigReceiverTest            COMMAND test_lan_config_receiver)
 endif()
 
 # Android tests are executed on-device via androidtestrunner in CI (see .github/workflows/tests.yml).

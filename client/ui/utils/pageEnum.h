@@ -10,6 +10,7 @@ namespace PageLoader
     enum class PageEnum {
         PageStart = 0,
         PageHome,
+        PageTvHome,
         PageShare,
         PageDeinstalling,
         PageAbout,
@@ -61,6 +62,7 @@ namespace PageLoader
         PageSetupWizardTextKey,
         PageSetupWizardViewConfig,
         PageSetupWizardQrReader,
+        PageSetupWizardTvTransfer,
         PageSetupWizardApiServicesList,
         PageSetupWizardApiFreeInfo,
 

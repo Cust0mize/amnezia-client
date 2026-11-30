@@ -40,13 +40,15 @@ Window  {
         }
     }
 
-    visible: !GC.isDesktop()
-    width: GC.screenWidth
-    height: GC.screenHeight
-    minimumWidth: GC.isDesktop() ? 360 : 0
-    minimumHeight: GC.isDesktop() ? 640 : 0
-    maximumWidth: 600
-    maximumHeight: 800
+    readonly property bool isTvMode: SettingsController.isTvMode()
+
+    visible: !GC.isDesktop() || isTvMode
+    width: isTvMode ? 1280 : GC.screenWidth
+    height: isTvMode ? 720 : GC.screenHeight
+    minimumWidth: isTvMode ? 960 : (GC.isDesktop() ? 360 : 0)
+    minimumHeight: isTvMode ? 540 : (GC.isDesktop() ? 640 : 0)
+    maximumWidth: isTvMode ? 16777215 : 600
+    maximumHeight: isTvMode ? 16777215 : 800
 
     flags: Qt.platform.os === "ios" ? (Qt.Window | Qt.ExpandedClientAreaHint) : Qt.Window
 

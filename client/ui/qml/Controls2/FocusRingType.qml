@@ -36,8 +36,8 @@ Item {
 
                 radius: root.radius + 3
                 color: AmneziaStyle.color.transparent
-                border.width: 1
-                border.color: root.accent ? AmneziaStyle.color.accentLight : AmneziaStyle.color.borderEmphasis
+                border.width: SettingsController.isTvMode() ? 3 : 1
+                border.color: (root.accent || SettingsController.isTvMode()) ? AmneziaStyle.color.accentLight : AmneziaStyle.color.borderEmphasis
             }
         }
     }
