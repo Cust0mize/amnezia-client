@@ -33,7 +33,7 @@ AbstractButton {
     spacing: 12
 
     hoverEnabled: true
-    focusPolicy: Qt.NoFocus
+    focusPolicy: Qt.TabFocus
     opacity: enabled ? 1.0 : 0.4
 
     icon.width: 24
@@ -91,6 +91,10 @@ AbstractButton {
         HoverHandler {
             cursorShape: Qt.PointingHandCursor
             enabled: root.enabled
+        }
+
+        FocusRingType {
+            visible: root.visualFocus
         }
     }
 
@@ -167,9 +171,13 @@ AbstractButton {
             icon.color: AmneziaStyle.color.iconDefault
             opacity: root.muted ? 0.5 : 1.0
             enabled: root.enabled
+            focusPolicy: Qt.NoFocus
             Accessible.name: root.text
 
             onClicked: root.clicked()
         }
     }
+
+    Keys.onEnterPressed: root.clicked()
+    Keys.onReturnPressed: root.clicked()
 }

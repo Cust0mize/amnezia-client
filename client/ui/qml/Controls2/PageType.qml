@@ -31,5 +31,28 @@ Item {
             }
         }
         root.initialFocusItem.forceActiveFocus()
+        if (SettingsController.isTvMode()) {
+            Qt.callLater(root.focusFirstTvItem)
+        }
+    }
+
+    function focusFirstTvItem() {
+        let target = root.initialFocusItem
+        if (target === root) {
+            target = root.nextItemInFocusChain(true)
+            let inside = false
+            for (let item = target; item; item = item.parent) {
+                if (item === root) {
+                    inside = true
+                    break
+                }
+            }
+            if (!inside) {
+                return
+            }
+        }
+        if (target) {
+            target.forceActiveFocus(Qt.TabFocusReason)
+        }
     }
 }

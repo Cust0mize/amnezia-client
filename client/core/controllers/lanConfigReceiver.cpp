@@ -137,7 +137,8 @@ void LanConfigReceiver::stop()
 
     if (m_server) {
         m_server->close();
-        delete m_server;
+        m_server->disconnect(this);
+        m_server->deleteLater();
         m_server = nullptr;
     }
 
@@ -246,6 +247,7 @@ void LanConfigReceiver::onNewConnection()
 {
     while (m_server && m_server->hasPendingConnections()) {
         QTcpSocket *socket = m_server->nextPendingConnection();
+        socket->setParent(this);
         m_buffers.insert(socket, QByteArray());
         connect(socket, &QTcpSocket::readyRead, this, &LanConfigReceiver::onSocketReadyRead);
         connect(socket, &QTcpSocket::disconnected, this, &LanConfigReceiver::onSocketDisconnected);
@@ -380,8 +382,10 @@ void LanConfigReceiver::handlePostImport(QTcpSocket *socket, const QByteArray &b
     sendJsonResponse(socket, 200, "OK", true);
     socket->flush();
 
-    stop();
-    emit configReceived(data, fileName);
+    QMetaObject::invokeMethod(this, [this, data, fileName]() {
+        stop();
+        emit configReceived(data, fileName);
+    }, Qt::QueuedConnection);
 }
 
 void LanConfigReceiver::sendHttpResponse(QTcpSocket *socket, int statusCode, const QByteArray &statusText,
