@@ -1,0 +1,117 @@
+name: 'Android TV APK'
+
+on:
+  push:
+    branches:
+      - 'feat/android-tv'
+  workflow_dispatch:
+
+env:
+  QT_MIRROR: https://mirrors.ocf.berkeley.edu/qt/
+  QT_VERSION: 6.10.1
+  QT_MODULES: 'qtremoteobjects qt5compat qtimageformats qtshadertools'
+  ANDROID_PLATFORM: android-28
+  NDK_VERSION: 27.0.11718014
+
+jobs:
+  build-android-tv-apk:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: 'Get sources'
+        uses: actions/checkout@v4
+        with:
+          submodules: 'true'
+
+      - name: 'Install desktop Qt'
+        uses: jurplel/install-qt-action@v4.3.1
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: 'linux'
+          target: 'desktop'
+          arch: 'linux_gcc_64'
+          modules: ${{ env.QT_MODULES }}
+          dir: ${{ runner.temp }}
+          py7zrversion: '==0.22.*'
+          extra: '--base ${{ env.QT_MIRROR }}'
+
+      - name: 'Install android_armv7 Qt'
+        uses: jurplel/install-qt-action@v4.3.1
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: 'all_os'
+          target: 'android'
+          arch: 'android_armv7'
+          modules: ${{ env.QT_MODULES }}
+          dir: ${{ runner.temp }}
+          py7zrversion: '==0.22.*'
+          extra: '--base ${{ env.QT_MIRROR }}'
+
+      - name: 'Install android_arm64_v8a Qt'
+        uses: jurplel/install-qt-action@v4.3.1
+        with:
+          version: ${{ env.QT_VERSION }}
+          host: 'all_os'
+          target: 'android'
+          arch: 'android_arm64_v8a'
+          modules: ${{ env.QT_MODULES }}
+          dir: ${{ runner.temp }}
+          py7zrversion: '==0.22.*'
+          extra: '--base ${{ env.QT_MIRROR }}'
+
+      - name: 'Setup Java'
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: 'Setup Android SDK'
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platforms;${{ env.ANDROID_PLATFORM }} ndk;${{ env.NDK_VERSION }}"
+
+      - name: 'Setup python'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 'Install conan'
+        run: pip install "conan==2.28.0"
+
+      - name: 'Generate signing keystore'
+        run: |
+          keytool -genkeypair -v \
+            -keystore "${{ github.workspace }}/android-tv.keystore" \
+            -alias amneziatv \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass amneziatv -keypass amneziatv \
+            -dname "CN=AmneziaTV, OU=TV, O=AmneziaTV, L=Local, S=Local, C=US"
+
+      - name: 'Build Android TV APK'
+        env:
+          QT_INSTALL_DIR: ${{ runner.temp }}
+          QT_ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android-tv.keystore
+          QT_ANDROID_KEYSTORE_ALIAS: amneziatv
+          QT_ANDROID_KEYSTORE_STORE_PASS: amneziatv
+          APP_ANDROID_MIN_SDK: 28
+          ABIS: "arm64-v8a armeabi-v7a"
+        shell: bash
+        run: |
+          OUT=deploy/artifacts
+          rm -rf "$OUT" && mkdir -p "$OUT"
+
+          deploy/build.sh -t android --sign
+
+          if [ -f deploy/build/client/android-build/AmneziaVPN.apk ]; then
+            cp deploy/build/client/android-build/AmneziaVPN.apk "$OUT/AmneziaVPN_TV_universal.apk"
+          fi
+
+          find deploy/build/client/android-build/build/outputs/apk -name "*.apk" -exec cp {} "$OUT/" \; || true
+          ls -la "$OUT"
+
+      - name: 'Upload Android TV APK'
+        uses: actions/upload-artifact@v4
+        with:
+          name: AmneziaVPN-AndroidTV-APK
+          path: deploy/artifacts/*.apk
+          retention-days: 14

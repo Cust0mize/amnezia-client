@@ -4,6 +4,7 @@
 #include <QJsonObject>
 #include <QNetworkInterface>
 #include <QRandomGenerator>
+#include <QStringList>
 #include <QTcpSocket>
 #include <QUrl>
 #include <QUrlQuery>
