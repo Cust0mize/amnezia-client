@@ -1,6 +1,9 @@
 #include "pageController.h"
 
+#include <QDesktopServices>
+
 #include "ui/utils/converter.h"
+#include "core/utils/qrCodeUtils.h"
 #include "core/utils/errorStrings.h"
 #include "core/utils/appUiConfig.h"
 #if defined(MACOS_NE)
@@ -233,4 +236,27 @@ void PageController::onShowErrorMessage(ErrorCode errorCode)
     const auto fullMessage = QStringLiteral("<a href=\"%1\">ErrorCode: %2</a>. %3").arg(errorUrl).arg(static_cast<int>(errorCode)).arg(errorMessage);
 
     emit showErrorMessage(fullMessage);
+}
+
+QString PageController::qrCodeImage(const QString &text)
+{
+    return qrCodeUtils::generatePlainQrCodeImage(text.toUtf8());
+}
+
+void PageController::showQrCode(const QString &text)
+{
+    emit qrCodeRequested(text);
+}
+
+void PageController::showUrlQrCode(const QUrl &url)
+{
+    emit qrCodeRequested(url.toString());
+}
+
+void PageController::enableTvUrlHandling()
+{
+    for (const QString &scheme : { QStringLiteral("http"), QStringLiteral("https"), QStringLiteral("mailto"),
+                                   QStringLiteral("tg") }) {
+        QDesktopServices::setUrlHandler(scheme, this, "showUrlQrCode");
+    }
 }

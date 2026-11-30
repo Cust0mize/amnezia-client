@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Style 1.0
 
 import "TextTypes"
+import "../Config"
 
 Rectangle {
     id: root
@@ -68,6 +69,17 @@ Rectangle {
 
             wrapMode: Text.Wrap
             background: null
+            readOnly: SettingsController.isTvMode()
+
+            Keys.onReturnPressed: function(event) {
+                event.accepted = SettingsController.isTvMode()
+                if (event.accepted) {
+                    Dialogs.editText(textArea.placeholderText, textArea.text, false, function(text) {
+                        textArea.text = text
+                        textArea.editingFinished()
+                    })
+                }
+            }
 
             onTextChanged: {
                 if (root.maximumLength > 0 && length > root.maximumLength) {

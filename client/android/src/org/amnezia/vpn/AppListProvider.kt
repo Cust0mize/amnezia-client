@@ -42,7 +42,8 @@ private class App(pi: PackageInfo, pm: PackageManager, ai: ApplicationInfo? = pi
     val name: String?
     val packageName: String = pi.packageName
     val icon: Boolean = (ai?.icon ?: 0) != 0
-    val isLaunchable: Boolean = pm.getLaunchIntentForPackage(packageName) != null
+    val isLaunchable: Boolean = pm.getLaunchIntentForPackage(packageName) != null ||
+        pm.getLeanbackLaunchIntentForPackage(packageName) != null
 
     init {
         val name = ai?.loadLabel(pm)?.toString()

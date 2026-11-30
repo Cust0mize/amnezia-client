@@ -10,7 +10,8 @@ Item {
 
     property string title
     property string description
-    property bool backButtonVisible: d.page === null || d.page.stackView === null || d.page.stackView.depth > 1
+    property bool backButtonVisible: !SettingsController.isTvMode()
+                                     && (d.page === null || d.page.stackView === null || d.page.stackView.depth > 1)
     property string backButtonImage: "qrc:/images/controls/arrow-left.svg"
 
     default property alias actions: actionsRow.data

@@ -4,6 +4,7 @@
 #include <QMargins>
 #include <QObject>
 #include <QQmlEngine>
+#include <QUrl>
 #include <QVariantMap>
 
 #include "core/utils/errorCodes.h"
@@ -51,6 +52,11 @@ public slots:
 
     void setSafeAreaMargins(const QMargins &margins);
 
+    QString qrCodeImage(const QString &text);
+    void showQrCode(const QString &text);
+    void showUrlQrCode(const QUrl &url);
+    void enableTvUrlHandling();
+
 private slots:
     void onShowErrorMessage(amnezia::ErrorCode errorCode);
 
@@ -86,6 +92,8 @@ signals:
     void unsupportedConnectDrawerRequested();
 
     void escapePressed();
+
+    void qrCodeRequested(const QString &text);
 
     void imeHeightChanged(int height);
     void safeAreaTopMarginChanged();

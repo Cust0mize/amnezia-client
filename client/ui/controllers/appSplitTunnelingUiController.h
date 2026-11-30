@@ -28,8 +28,10 @@ public slots:
     void removeApp(const int index);
     void toggleSplitTunneling(bool enabled);
     void setRouteMode(int routeMode);
+    void setAppAdded(const QString &appName, const QString &packageName, bool added);
 
     int getRouteMode() const;
+    bool isAppAdded(const QString &packageName) const;
     bool isSplitTunnelingEnabled() const;
 
     void updateModel();
@@ -37,6 +39,7 @@ public slots:
 signals:
     void routeModeChanged();
     void isSplitTunnelingEnabledChanged();
+    void appsChanged();
     void errorOccurred(const QString &errorMessage);
     void finished(const QString &message);
 

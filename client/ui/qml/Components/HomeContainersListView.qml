@@ -1,7 +1,10 @@
 import QtQuick
 import QtQuick.Controls
 
+import SortFilterProxyModel 0.2
+
 import PageEnum 1.0
+import ContainersModelFilters 1.0
 
 import "../Controls2"
 
@@ -13,6 +16,33 @@ ListViewType {
     leftMargin: 16
     rightMargin: 16
     bottomMargin: 16
+
+    function updateContainersModelFilters() {
+        if (ServersUiController.isServerHasWriteAccess(ServersUiController.defaultServerId)) {
+            proxyDefaultServerContainersModel.filters = ContainersModelFilters.getWriteAccessProtocolsListFilters()
+        } else {
+            proxyDefaultServerContainersModel.filters = ContainersModelFilters.getReadAccessProtocolsListFilters()
+        }
+    }
+
+    Connections {
+        target: ServersUiController
+
+        function onDefaultServerIdChanged() {
+            root.updateContainersModelFilters()
+        }
+    }
+
+    model: SortFilterProxyModel {
+        id: proxyDefaultServerContainersModel
+        sourceModel: DefaultServerContainersModel
+
+        sorters: [
+            RoleSorter { roleName: "isInstalled"; sortOrder: Qt.DescendingOrder }
+        ]
+    }
+
+    Component.onCompleted: updateContainersModelFilters()
 
     delegate: RadioItemType {
         width: root.width - root.leftMargin - root.rightMargin

@@ -32,7 +32,32 @@ Item {
         visible: false
     }
 
+    function focusInitialItem(container) {
+        const items = []
+        collectFocusableItems(container, items)
+        const target = items.find(item => item.checked === true) || items[0]
+        if (target) {
+            target.forceActiveFocus(Qt.TabFocusReason)
+        }
+    }
+
+    function collectFocusableItems(item, out) {
+        if (!item || !item.visible) {
+            return
+        }
+        if (item.activeFocusOnTab && item.enabled) {
+            out.push(item)
+        }
+        for (let i = 0; i < item.children.length; ++i) {
+            collectFocusableItems(item.children[i], out)
+        }
+    }
+
     function copyToClipBoard(text) {
+        if (SettingsController.isTvMode()) {
+            PageController.showQrCode(text)
+            return
+        }
         clipboard.text = text
         clipboard.selectAll()
         clipboard.copy()

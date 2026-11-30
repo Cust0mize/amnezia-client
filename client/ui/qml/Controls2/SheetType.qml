@@ -3,6 +3,8 @@ import QtQuick.Controls
 
 import Style 1.0
 
+import "../Config"
+
 Popup {
     id: root
 
@@ -77,6 +79,9 @@ Popup {
     onOpened: {
         if (!externalDrag && sheet.y !== openedY) {
             settleAnimation.start()
+        }
+        if (SettingsController.isTvMode()) {
+            Qt.callLater(GC.focusInitialItem, sheetContent)
         }
     }
 

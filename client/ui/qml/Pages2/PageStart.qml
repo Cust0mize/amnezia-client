@@ -30,14 +30,14 @@ PageType {
             } else {
                 root.isTabBarShown = true
                 tabBar.setCurrentIndex(0)
-                tvNavigationRail.currentIndex = 0
+                tvNavigationRail.currentIndex = TvNavigationRail.Section.Home
                 tabBarStackView.goToTabBarPage(root.isTvMode ? PageEnum.PageTvHome : PageEnum.PageHome)
             }
         }
 
         function onGoToPageSettings() {
             tabBar.setCurrentIndex(2)
-            tvNavigationRail.currentIndex = 3
+            tvNavigationRail.currentIndex = TvNavigationRail.Section.Settings
             tabBarStackView.goToTabBarPage(PageEnum.PageSettings)
         }
 
@@ -97,12 +97,22 @@ PageType {
                 return
             }
 
+            if (root.isTvMode) {
+                if (tvNavigationRail.focusInside) {
+                    root.focusTvContent()
+                } else if (tabBarStackView.depth <= 1
+                           && tabBarStackView.currentItem.objectName !== PageController.getPagePath(PageEnum.PageTvHome)) {
+                    PageController.goToPageHome()
+                } else {
+                    PageController.closePage()
+                }
+                return
+            }
+
             var pageName = tabBarStackView.currentItem.objectName
             if ((pageName === PageController.getPagePath(PageEnum.PageShare)) ||
                     (pageName === PageController.getPagePath(PageEnum.PageSettings)) ||
-                    (pageName === PageController.getPagePath(PageEnum.PageSetupWizardConfigSource)) ||
-                    (root.isTvMode && (pageName === PageController.getPagePath(PageEnum.PageSetupWizardTvTransfer) ||
-                                       pageName === PageController.getPagePath(PageEnum.PageSettingsAppSplitTunneling)))) {
+                    (pageName === PageController.getPagePath(PageEnum.PageSetupWizardConfigSource))) {
                 PageController.goToPageHome()
             } else {
                 PageController.closePage()
@@ -266,36 +276,99 @@ PageType {
         }
     }
 
+    function openTvSection(section) {
+        switch (section) {
+        case TvNavigationRail.Section.Home:
+            tabBarStackView.goToTabBarPage(PageEnum.PageTvHome)
+            ServersUiController.setProcessedServerId(ServersUiController.defaultServerId)
+            break
+        case TvNavigationRail.Section.Servers:
+            tabBarStackView.goToTabBarPage(PageEnum.PageSettingsServersList)
+            break
+        case TvNavigationRail.Section.SplitTunneling:
+            tabBarStackView.goToTabBarPage(PageEnum.PageTvSplitTunneling)
+            break
+        case TvNavigationRail.Section.AddConnection:
+            tabBarStackView.goToTabBarPage(PageEnum.PageSetupWizardConfigSource)
+            break
+        case TvNavigationRail.Section.Share:
+            tabBarStackView.goToTabBarPage(PageEnum.PageShare)
+            break
+        case TvNavigationRail.Section.Settings:
+            tabBarStackView.goToTabBarPage(PageEnum.PageSettings)
+            break
+        }
+    }
+
+    function focusTvContent() {
+        const page = tabBarStackView.currentItem
+        const item = tvNavigationRail.returnItem
+        for (let it = item; it; it = it.parent) {
+            if (it === page) {
+                if (item.visible && item.enabled) {
+                    item.forceActiveFocus(Qt.TabFocusReason)
+                    return
+                }
+                break
+            }
+        }
+        if (page && page.focusFirstTvItem) {
+            page.focusFirstTvItem()
+        }
+    }
+
     TvNavigationRail {
         id: tvNavigationRail
 
         anchors.top: parent.top
-        anchors.bottom: parent.bottom
+        anchors.bottom: tvHintsBar.top
         anchors.left: parent.left
 
         visible: root.isTvMode
                  && root.isTabBarShown
-                 && tabBarStackView.depth <= 1
                  && !(tabBarStackView.currentItem && tabBarStackView.currentItem.isTabBarHidden === true)
         width: visible ? implicitWidth : 0
         enabled: !root.isControlsDisabled && !root.isTabBarDisabled
+        shareVisible: root.isTvMode && ServersUiController.hasServerWithWriteAccess()
 
-        onHomeSelected: {
-            tabBarStackView.goToTabBarPage(PageEnum.PageTvHome)
-            ServersUiController.setProcessedServerId(ServersUiController.defaultServerId)
+        onSectionRequested: function(section) {
+            root.openTvSection(section)
         }
 
-        onAddConfigSelected: {
-            tabBarStackView.goToTabBarPage(PageEnum.PageSetupWizardTvTransfer)
-        }
+        onContentRequested: root.focusTvContent()
 
-        onAppsSelected: {
-            tabBarStackView.goToTabBarPage(PageEnum.PageSettingsAppSplitTunneling)
-        }
+        Connections {
+            target: ServersModel
 
-        onSettingsSelected: {
-            tabBarStackView.goToTabBarPage(PageEnum.PageSettings)
+            function onModelReset() {
+                tvNavigationRail.shareVisible = root.isTvMode && ServersUiController.hasServerWithWriteAccess()
+            }
         }
+    }
+
+    TvQrCodeDialog {
+        id: tvQrCodeDialog
+    }
+
+    Connections {
+        target: PageController
+
+        function onQrCodeRequested(text) {
+            tvQrCodeDialog.showText(text)
+        }
+    }
+
+    TvHintsBar {
+        id: tvHintsBar
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+
+        visible: root.isTvMode
+        height: visible ? implicitHeight : 0
+        navigationFocused: tvNavigationRail.focusInside
+        navigationAvailable: tvNavigationRail.visible
     }
 
     StackViewType {
@@ -304,7 +377,7 @@ PageType {
         anchors.top: parent.top
         anchors.right: parent.right
         anchors.left: tvNavigationRail.visible ? tvNavigationRail.right : parent.left
-        anchors.bottom: tabBar.top
+        anchors.bottom: root.isTvMode ? tvHintsBar.top : tabBar.top
 
         enabled: !root.isControlsDisabled
 

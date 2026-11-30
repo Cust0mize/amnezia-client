@@ -219,6 +219,18 @@ Window  {
         id: questionDrawer
     }
 
+    TvKeyboardType {
+        id: tvKeyboard
+
+        property var acceptFunction
+
+        onAccepted: function(text) {
+            if (acceptFunction && typeof acceptFunction === "function") {
+                acceptFunction(text)
+            }
+        }
+    }
+
     SubscriptionExpiredDrawer {
         id: subscriptionExpiredDrawer
     }
@@ -304,6 +316,12 @@ Window  {
 
         function onQuestionRequested(headerText, descriptionText, yesButtonText, noButtonText, yesButtonFunction, noButtonFunction) {
             root.showQuestionDrawer(headerText, descriptionText, yesButtonText, noButtonText, yesButtonFunction, noButtonFunction)
+        }
+
+        function onTextInputRequested(title, text, secret, acceptFunction) {
+            tvKeyboard.acceptFunction = acceptFunction
+            tvKeyboard.secret = secret
+            tvKeyboard.openWith(title, text)
         }
     }
 

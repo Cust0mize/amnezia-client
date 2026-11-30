@@ -95,7 +95,11 @@ PageType {
                     trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
                     onClicked: {
-                        PageController.goToPage(PageEnum.PageSettingsSplitTunneling)
+                        if (SettingsController.isTvMode()) {
+                            PageController.goToPage(PageEnum.PageTvSplitTunneling, true, { "initialTab": 1 })
+                        } else {
+                            PageController.goToPage(PageEnum.PageSettingsSplitTunneling)
+                        }
                     }
                 }
 
@@ -111,7 +115,11 @@ PageType {
                     trailingIconSource: "qrc:/images/controls/chevron-right.svg"
 
                     onClicked: {
-                        PageController.goToPage(PageEnum.PageSettingsAppSplitTunneling)
+                        if (SettingsController.isTvMode()) {
+                            PageController.goToPage(PageEnum.PageTvSplitTunneling, true, { "initialTab": 0 })
+                        } else {
+                            PageController.goToPage(PageEnum.PageSettingsAppSplitTunneling)
+                        }
                     }
                 }
 

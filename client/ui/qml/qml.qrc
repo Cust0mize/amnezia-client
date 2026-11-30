@@ -184,6 +184,16 @@
         <file>Pages2/PageStart.qml</file>
         <file>Pages2/PageTvHome.qml</file>
         <file>Components/TvNavigationRail.qml</file>
+        <file>Components/TvHintsBar.qml</file>
+        <file>Components/TvServerCard.qml</file>
+        <file>Components/TvQrCodeDialog.qml</file>
+        <file>Components/TvAppSplitTunnelingList.qml</file>
+        <file>Components/TvSiteSplitTunnelingList.qml</file>
+        <file>Controls2/TvTileType.qml</file>
+        <file>Controls2/TvSideSheetType.qml</file>
+        <file>Controls2/TvKeyboardType.qml</file>
+        <file>Controls2/TvKeyType.qml</file>
+        <file>Pages2/PageTvSplitTunneling.qml</file>
         <file>Components/RenameServerDrawer.qml</file>
         <file>Controls2/ListViewType.qml</file>
         <file>Controls2/LinkButtonType.qml</file>

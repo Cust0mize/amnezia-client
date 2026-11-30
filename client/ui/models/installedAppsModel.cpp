@@ -41,6 +41,9 @@ QVariant InstalledAppsModel::data(const QModelIndex &index, int role) const
     case IsAppSelectedRole: {
         return m_selectedAppIndexes.contains(index.row());
     }
+    case IsLaunchableRole: {
+        return m_installedApps.at(index.row()).toObject().value("launchable").toBool();
+    }
     }
 
     return QVariant();
@@ -98,5 +101,6 @@ QHash<int, QByteArray> InstalledAppsModel::roleNames() const
     roles[AppIconRole] = "appIcon";
     roles[PackageNameRole] = "packageName";
     roles[IsAppSelectedRole] = "isAppSelected";
+    roles[IsLaunchableRole] = "isLaunchable";
     return roles;
 }

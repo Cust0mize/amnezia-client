@@ -1,6 +1,7 @@
 #include "focusController.h"
 
 #include <QGuiApplication>
+#include <QJSValue>
 #include <QKeyEvent>
 #include <QQmlApplicationEngine>
 #include <QQuickItem>
@@ -121,6 +122,17 @@ bool FocusController::handleBackKey(QQuickItem *contentItem, QKeyEvent *keyEvent
 
 bool FocusController::wantsArrowKey(const QQuickItem *item, int key)
 {
+    QVariant consumedKeys = item->property("consumedArrowKeys");
+    if (consumedKeys.metaType() == QMetaType::fromType<QJSValue>()) {
+        consumedKeys = consumedKeys.value<QJSValue>().toVariant();
+    }
+    const QVariantList keys = consumedKeys.toList();
+    for (const QVariant &consumedKey : keys) {
+        if (consumedKey.toInt() == key) {
+            return true;
+        }
+    }
+
     if (item->inherits("QQuickTextEdit")) {
         return !item->property("readOnly").toBool();
     }

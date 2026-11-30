@@ -14,136 +14,130 @@ import "../Components"
 PageType {
     id: root
 
-    initialFocusItem: connectButton
+    initialFocusItem: serverCard
 
-    RowLayout {
+    readonly property bool isApiServer: ServersUiController.isDefaultServerFromApi
+
+    function openServerSettings() {
+        ServersUiController.setProcessedServerId(ServersUiController.defaultServerId)
+        if (!root.isApiServer) {
+            PageController.goToPage(PageEnum.PageSettingsServerInfo)
+            return
+        }
+        PageController.showBusyIndicator(true)
+        const result = SubscriptionUiController.getAccountInfo(ServersUiController.processedServerId, false)
+        PageController.showBusyIndicator(false)
+        if (result) {
+            PageController.goToPage(PageEnum.PageSettingsApiServerInfo)
+        }
+    }
+
+    function openProtocolSelection() {
+        if (ConnectionController.isConnectionInProgress) {
+            PageController.showNotificationMessage(qsTr("Unable change protocol while trying to make an active connection"))
+            return
+        }
+        if (ConnectionController.isConnected) {
+            PageController.showNotificationMessage(qsTr("Cannot change protocol during active connection"))
+            return
+        }
+        containersSheet.open()
+    }
+
+    ColumnLayout {
         anchors.fill: parent
         anchors.margins: 32
-        spacing: 32
+        spacing: 16
 
-        Rectangle {
-            Layout.fillHeight: true
-            Layout.preferredWidth: Math.max(360, root.width * 0.42)
-            radius: 20
-            color: AmneziaStyle.color.bgSurface
-            border.width: 1
-            border.color: AmneziaStyle.color.borderFaint
+        TvServerCard {
+            id: serverCard
 
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 28
-                spacing: 20
+            Layout.fillWidth: true
 
-                Item {
-                    Layout.fillHeight: true
-                }
+            text: ServersUiController.defaultServerName
+            subtitle: ServersUiController.defaultServerDefaultContainerName
+                      + (ServersUiController.defaultServerDescriptionCollapsed !== ""
+                         ? " · " + ServersUiController.defaultServerDescriptionCollapsed
+                         : "")
+            actionText: ConnectionController.connectionStateText
 
-                ConnectButton {
-                    id: connectButton
-                    Layout.alignment: Qt.AlignHCenter
-                }
+            onClicked: ConnectionController.connectButtonClicked()
+        }
 
-                H1TextType {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    text: ServersUiController.defaultServerName
-                    color: AmneziaStyle.color.textPrimary
-                    wrapMode: Text.Wrap
-                }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
 
-                BodyTextType {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    text: ServersUiController.defaultServerDefaultContainerName
-                          + (ServersUiController.defaultServerDescriptionCollapsed !== ""
-                             ? " · " + ServersUiController.defaultServerDescriptionCollapsed
-                             : "")
-                    color: AmneziaStyle.color.textTertiary
-                    wrapMode: Text.Wrap
-                }
+            TvTileType {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
 
-                ButtonType {
-                    Layout.alignment: Qt.AlignHCenter
-                    Layout.preferredWidth: 240
-                    visible: ServersUiController.isDefaultServerFromApi
-                             && ServersUiController.isServerCountrySelectionAvailable(ServersUiController.defaultServerId)
-                    text: qsTr("Change country")
-                    onClicked: {
-                        ServersUiController.setProcessedServerId(ServersUiController.defaultServerId)
-                        PageController.goToPage(PageEnum.PageSettingsApiAvailableCountries)
-                    }
-                }
+                visible: !root.isApiServer
+                label: qsTr("Protocol")
+                text: ServersUiController.defaultServerDefaultContainerName
 
-                Item {
-                    Layout.fillHeight: true
-                }
+                onClicked: root.openProtocolSelection()
+            }
+
+            TvTileType {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+
+                visible: root.isApiServer
+                label: qsTr("DNS")
+                text: SettingsController.isAmneziaDnsEnabled() ? "AmneziaDNS" : SettingsController.primaryDns
+
+                onClicked: PageController.goToPage(PageEnum.PageSettingsDns)
+            }
+
+            TvTileType {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+
+                label: qsTr("Split tunneling")
+                text: AppSplitTunnelingController.isSplitTunnelingEnabled || IpSplitTunnelingController.isSplitTunnelingEnabled
+                      ? qsTr("On") : qsTr("Off")
+
+                onClicked: PageController.goToPage(PageEnum.PageTvSplitTunneling)
+            }
+
+            TvTileType {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+
+                label: qsTr("KillSwitch")
+                text: !SettingsController.isKillSwitchEnabled ? qsTr("Off")
+                                                               : SettingsController.strictKillSwitchEnabled ? qsTr("Strict")
+                                                                                                            : qsTr("Soft")
+
+                onClicked: PageController.goToPage(PageEnum.PageSettingsKillSwitch)
+            }
+
+            TvTileType {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 1
+
+                label: qsTr("Server settings")
+                text: ServersUiController.defaultServerName
+
+                onClicked: root.openServerSettings()
             }
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
+        Item {
             Layout.fillHeight: true
-            spacing: 16
+        }
+    }
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 12
+    TvSideSheetType {
+        id: containersSheet
 
-                H2TextType {
-                    Layout.fillWidth: true
-                    text: qsTr("Servers")
-                    color: AmneziaStyle.color.textPrimary
-                }
+        title: qsTr("VPN protocol")
 
-                ButtonType {
-                    text: qsTr("Add from phone")
-                    onClicked: PageController.goToPage(PageEnum.PageSetupWizardTvTransfer)
-                }
-            }
+        HomeContainersListView {
+            anchors.fill: parent
 
-            ListViewType {
-                id: serversList
-
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                spacing: 8
-                clip: true
-
-                model: ServersModel
-
-                delegate: Item {
-                    implicitWidth: serversList.width
-                    implicitHeight: serverItem.implicitHeight
-
-                    ListItemType {
-                        id: serverItem
-
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-
-                        readonly property bool isSelected: serverId === ServersUiController.defaultServerId
-
-                        text: name
-                        subtitle: ServersUiController.isServerFromApi(serverId) ? serverDescription : hostName
-                        trailingIconSource: isSelected ? "qrc:/images/controls/check.svg" : ""
-                        icon.source: "qrc:/images/controls/server.svg"
-                        icon.color: isSelected ? AmneziaStyle.color.accentLight : AmneziaStyle.color.iconDefault
-
-                        onClicked: {
-                            if (ConnectionController.isConnectionInProgress) {
-                                PageController.showNotificationMessage(qsTr("Unable to change server while connecting"))
-                                return
-                            }
-                            if (ConnectionController.isConnected) {
-                                PageController.showNotificationMessage(qsTr("Disconnect first to switch server"))
-                                return
-                            }
-                            ServersUiController.setDefaultServer(serverId)
-                            ServersUiController.setProcessedServerId(serverId)
-                        }
-                    }
-                }
-            }
+            onActivated: containersSheet.close()
         }
     }
 }

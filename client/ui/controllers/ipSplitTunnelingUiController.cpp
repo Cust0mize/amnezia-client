@@ -1,6 +1,7 @@
 #include "ipSplitTunnelingUiController.h"
 
 #include <QDebug>
+#include <QOperatingSystemVersion>
 
 #include "systemController.h"
 #include "core/utils/errorCodes.h"
@@ -84,6 +85,15 @@ int IpSplitTunnelingUiController::getRouteMode() const
 bool IpSplitTunnelingUiController::isSplitTunnelingEnabled() const
 {
     return m_ipSplitTunnelingController->isSplitTunnelingEnabled();
+}
+
+bool IpSplitTunnelingUiController::isExcludeModeSupported() const
+{
+#ifdef Q_OS_ANDROID
+    return QOperatingSystemVersion::current() >= QOperatingSystemVersion(QOperatingSystemVersion::Android, 13);
+#else
+    return true;
+#endif
 }
 
 void IpSplitTunnelingUiController::updateModel()

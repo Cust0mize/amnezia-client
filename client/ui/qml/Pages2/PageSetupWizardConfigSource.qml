@@ -18,6 +18,8 @@ PageType {
 
     property bool isRestoringBackup: false
 
+    initialFocusItem: SettingsController.isTvMode() ? sendFromPhoneCard : root
+
     Connections {
         target: ImportController
 
@@ -117,6 +119,8 @@ PageType {
             }
 
             BasicCardType {
+                id: sendFromPhoneCard
+
                 Layout.fillWidth: true
                 Layout.topMargin: 12
                 Layout.rightMargin: 16

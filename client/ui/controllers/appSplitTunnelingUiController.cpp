@@ -60,6 +60,24 @@ void AppSplitTunnelingUiController::setRouteMode(int routeMode)
 {
     m_appSplitTunnelingController->setRouteMode(static_cast<amnezia::AppsRouteMode>(routeMode));
     emit routeModeChanged();
+    emit appsChanged();
+}
+
+void AppSplitTunnelingUiController::setAppAdded(const QString &appName, const QString &packageName, bool added)
+{
+    const amnezia::InstalledAppInfo appInfo { appName, packageName, "" };
+    if (added) {
+        m_appSplitTunnelingController->addApp(appInfo);
+    } else {
+        m_appSplitTunnelingController->removeApp(m_appSplitTunnelingController->getApps().indexOf(appInfo));
+    }
+    updateModel();
+    emit appsChanged();
+}
+
+bool AppSplitTunnelingUiController::isAppAdded(const QString &packageName) const
+{
+    return m_appSplitTunnelingController->getApps().contains(amnezia::InstalledAppInfo { "", packageName, "" });
 }
 
 int AppSplitTunnelingUiController::getRouteMode() const

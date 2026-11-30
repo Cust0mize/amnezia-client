@@ -11,6 +11,7 @@ namespace PageLoader
         PageStart = 0,
         PageHome,
         PageTvHome,
+        PageTvSplitTunneling,
         PageShare,
         PageDeinstalling,
         PageAbout,

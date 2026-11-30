@@ -407,33 +407,6 @@ PageType {
                 bottomMargin: 16 + PageController.safeAreaBottomMargin
 
                 onActivated: containersSheet.close()
-
-                Connections {
-                    target: ServersUiController
-
-                    function onDefaultServerIdChanged() {
-                        containersListView.updateContainersModelFilters()
-                    }
-                }
-
-                function updateContainersModelFilters() {
-                    if (ServersUiController.isServerHasWriteAccess(ServersUiController.defaultServerId)) {
-                        proxyDefaultServerContainersModel.filters = ContainersModelFilters.getWriteAccessProtocolsListFilters()
-                    } else {
-                        proxyDefaultServerContainersModel.filters = ContainersModelFilters.getReadAccessProtocolsListFilters()
-                    }
-                }
-
-                model: SortFilterProxyModel {
-                    id: proxyDefaultServerContainersModel
-                    sourceModel: DefaultServerContainersModel
-
-                    sorters: [
-                        RoleSorter { roleName: "isInstalled"; sortOrder: Qt.DescendingOrder }
-                    ]
-                }
-
-                Component.onCompleted: updateContainersModelFilters()
             }
         }
     }

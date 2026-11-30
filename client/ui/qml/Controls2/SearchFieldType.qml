@@ -4,6 +4,8 @@ import QtQuick.Controls.impl
 
 import Style 1.0
 
+import "../Config"
+
 TextField {
     id: root
 
@@ -30,6 +32,7 @@ TextField {
     font.letterSpacing: -0.4
     font.features: { "ss08": 1, "ss09": 1, "lnum": 1, "tnum": 1 }
 
+    readOnly: SettingsController.isTvMode()
     inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
     EnterKey.type: Qt.EnterKeySearch
 
@@ -75,6 +78,26 @@ TextField {
             function onCursorPositionChanged() {
                 caret.opacity = 1
             }
+        }
+    }
+
+    function openTvKeyboard() {
+        Dialogs.editText(root.placeholderText, root.text, false, function(text) {
+            root.text = text
+        })
+    }
+
+    Keys.onReturnPressed: function(event) {
+        event.accepted = SettingsController.isTvMode()
+        if (event.accepted) {
+            root.openTvKeyboard()
+        }
+    }
+
+    Keys.onEnterPressed: function(event) {
+        event.accepted = SettingsController.isTvMode()
+        if (event.accepted) {
+            root.openTvKeyboard()
         }
     }
 

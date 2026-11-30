@@ -5,6 +5,7 @@ import QtQuick.Layouts
 import Style 1.0
 
 import "TextTypes"
+import "../Config"
 
 Item {
     id: root
@@ -36,6 +37,17 @@ Item {
     implicitHeight: content.implicitHeight
 
     opacity: root.enabled ? 1 : 0.4
+
+    function openTvKeyboard() {
+        Dialogs.editText(root.headerText !== "" ? root.headerText : textField.placeholderText, textField.text, root.passwordToggle,
+                         function(text) {
+                             textField.text = text
+                             textField.editingFinished()
+                             if (root.rightButtonClickedOnEnter) {
+                                 root.runClickedFunc()
+                             }
+                         })
+    }
 
     function runClickedFunc() {
         if (root.clickedFunc && typeof root.clickedFunc === "function") {
@@ -76,7 +88,22 @@ Item {
                 font.letterSpacing: -0.4
                 font.features: { "ss08": 1, "ss09": 1, "lnum": 1, "tnum": 1 }
 
+                readOnly: SettingsController.isTvMode()
                 inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhSensitiveData | Qt.ImhNoPredictiveText
+
+                Keys.onReturnPressed: function(event) {
+                    event.accepted = SettingsController.isTvMode()
+                    if (event.accepted) {
+                        root.openTvKeyboard()
+                    }
+                }
+
+                Keys.onEnterPressed: function(event) {
+                    event.accepted = SettingsController.isTvMode()
+                    if (event.accepted) {
+                        root.openTvKeyboard()
+                    }
+                }
                 echoMode: root.passwordToggle && !root.passwordRevealed ? TextInput.Password : TextInput.Normal
 
                 background: Rectangle {
@@ -91,7 +118,7 @@ Item {
                             return AmneziaStyle.color.statusDestructive
                         }
                         if (textField.activeFocus) {
-                            return AmneziaStyle.color.borderFocus
+                            return SettingsController.isTvMode() ? AmneziaStyle.color.accentLight : AmneziaStyle.color.borderFocus
                         }
                         return AmneziaStyle.color.borderBold
                     }

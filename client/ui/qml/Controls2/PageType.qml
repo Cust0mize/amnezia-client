@@ -30,10 +30,26 @@ Item {
                 return
             }
         }
+        if (SettingsController.isTvMode() && root.isTvNavigationFocused()) {
+            return
+        }
         root.initialFocusItem.forceActiveFocus()
         if (SettingsController.isTvMode()) {
-            Qt.callLater(root.focusFirstTvItem)
+            Qt.callLater(function() {
+                if (!root.isTvNavigationFocused()) {
+                    root.focusFirstTvItem()
+                }
+            })
         }
+    }
+
+    function isTvNavigationFocused() {
+        for (let item = root.Window.activeFocusItem; item; item = item.parent) {
+            if (item.objectName === "tvNavigationRail") {
+                return true
+            }
+        }
+        return false
     }
 
     function focusFirstTvItem() {

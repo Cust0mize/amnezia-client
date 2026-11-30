@@ -28,6 +28,7 @@ public slots:
 
     int getRouteMode() const;
     bool isSplitTunnelingEnabled() const;
+    bool isExcludeModeSupported() const;
 
     void updateModel();
 
