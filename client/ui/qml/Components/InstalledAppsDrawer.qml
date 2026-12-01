@@ -7,7 +7,6 @@ import "../Controls2/TextTypes"
 
 import SortFilterProxyModel 0.2
 
-import InstalledAppsModel 1.0
 import Style 1.0
 
 SheetType {
@@ -16,13 +15,8 @@ SheetType {
     expandedHeight: windowHeight * 0.9
 
     onAboutToShow: {
-        PageController.showBusyIndicator(true)
-        installedAppsModel.updateModel()
-        PageController.showBusyIndicator(false)
-    }
-
-    InstalledAppsModel {
-        id: installedAppsModel
+        InstalledAppsModel.clearSelection()
+        InstalledAppsModel.updateModel()
     }
 
     Item {
@@ -58,7 +52,7 @@ SheetType {
 
             model: SortFilterProxyModel {
                 id: proxyInstalledAppsModel
-                sourceModel: installedAppsModel
+                sourceModel: InstalledAppsModel
                 filters: RegExpFilter {
                     roleName: "appName"
                     pattern: ".*" + searchField.text + ".*"
@@ -87,7 +81,7 @@ SheetType {
                         text: appName
                         checked: isAppSelected
                         onToggled: {
-                            installedAppsModel.selectedStateChanged(proxyInstalledAppsModel.mapToSource(index), checked)
+                            InstalledAppsModel.selectedStateChanged(proxyInstalledAppsModel.mapToSource(index), checked)
                         }
                     }
 
@@ -144,7 +138,7 @@ SheetType {
 
             onClicked: {
                 PageController.showBusyIndicator(true)
-                AppSplitTunnelingController.addApps(installedAppsModel.getSelectedAppsInfo())
+                AppSplitTunnelingController.addApps(InstalledAppsModel.getSelectedAppsInfo())
                 PageController.showBusyIndicator(false)
                 root.close()
             }

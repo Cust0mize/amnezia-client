@@ -85,6 +85,7 @@
 #include "ui/models/services/tProxyConfigModel.h"
 
 #include "ui/models/ipSplitTunnelingModel.h"
+#include "ui/models/installedAppsModel.h"
 #include "ui/models/newsModel.h"
 
 #if !defined(Q_OS_ANDROID) && !defined(Q_OS_IOS)
@@ -225,6 +226,7 @@ private:
     NewsModel* m_newsModel;
     AllowedDnsModel* m_allowedDnsModel;
     AppSplitTunnelingModel* m_appSplitTunnelingModel;
+    InstalledAppsModel* m_installedAppsModel;
     ClientManagementModel* m_clientManagementModel;
 
     ApiServicesModel* m_apiServicesModel;

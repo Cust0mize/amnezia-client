@@ -189,6 +189,7 @@
         <file>Components/TvQrCodeDialog.qml</file>
         <file>Components/TvAppSplitTunnelingList.qml</file>
         <file>Components/TvSiteSplitTunnelingList.qml</file>
+        <file>Components/TabPageCache.qml</file>
         <file>Controls2/TvTileType.qml</file>
         <file>Controls2/TvSideSheetType.qml</file>
         <file>Controls2/TvKeyboardType.qml</file>

@@ -22,6 +22,7 @@ PageType {
 
     Connections {
         target: ImportController
+        enabled: root.StackView.view !== null
 
         function onQrDecodingFinished() {
             if (Qt.platform.os === "ios") {

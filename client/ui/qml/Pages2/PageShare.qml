@@ -27,8 +27,13 @@ PageType {
         Xray
     }
 
+    StackView.onActivated: {
+        serverSelectorListView.syncSelection()
+    }
+
     Connections {
         target: ExportController
+        enabled: root.StackView.view !== null
 
         function onRevokeConfigFinished() {
             PageController.showBusyIndicator(false)
@@ -335,7 +340,14 @@ PageType {
                         serverSelector.close()
                     }
 
-                    Component.onCompleted: {
+                    function syncSelection() {
+                        if (proxyServersModel.count === 0) {
+                            return
+                        }
+                        if (serverSelector.currentIndex >= 0 && serverSelector.currentIndex < proxyServersModel.count) {
+                            serverSelectorListView.handler()
+                            return
+                        }
                         if (ServersUiController.isServerHasWriteAccess(ServersUiController.defaultServerId)
                             && ServersUiController.serverHasInstalledContainers(ServersUiController.defaultServerId)) {
                             serverSelectorListView.selectedIndex =

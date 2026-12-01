@@ -79,6 +79,9 @@ void CoreController::initModels()
     m_appSplitTunnelingModel = new AppSplitTunnelingModel(this);
     setQmlContextProperty("AppSplitTunnelingModel", m_appSplitTunnelingModel);
 
+    m_installedAppsModel = new InstalledAppsModel(this);
+    setQmlContextProperty("InstalledAppsModel", m_installedAppsModel);
+
     m_protocolsModel = new ProtocolsModel(this);
     setQmlContextProperty("ProtocolsModel", m_protocolsModel);
 
@@ -281,6 +284,8 @@ void CoreController::initAndroidController()
     if (m_engine) {
         m_engine->addImageProvider(QLatin1String("installedAppImage"), new InstalledAppsImageProvider);
     }
+
+    QTimer::singleShot(0, m_installedAppsModel, [this]() { m_installedAppsModel->updateModel(); });
 #endif
 }
 

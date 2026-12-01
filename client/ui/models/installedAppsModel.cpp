@@ -1,7 +1,6 @@
 #include "installedAppsModel.h"
 
-#include <QEventLoop>
-#include <QFutureWatcher>
+#include <QJsonObject>
 #include <QtConcurrent>
 
 #ifdef Q_OS_ANDROID
@@ -10,6 +9,35 @@
 
 InstalledAppsModel::InstalledAppsModel(QObject *parent) : QAbstractListModel(parent)
 {
+    connect(&m_watcher, &QFutureWatcher<QJsonArray>::finished, this, [this]() {
+        beginResetModel();
+        m_installedApps = m_watcher.result();
+        m_selectedAppIndexes.clear();
+        endResetModel();
+
+        if (!m_loaded) {
+            m_loaded = true;
+            emit loadedChanged();
+        }
+
+        m_loading = false;
+        emit loadingChanged();
+
+        if (m_refreshPending) {
+            m_refreshPending = false;
+            updateModel(true);
+        }
+    });
+}
+
+bool InstalledAppsModel::isLoading() const
+{
+    return m_loading;
+}
+
+bool InstalledAppsModel::isLoaded() const
+{
+    return m_loaded;
 }
 
 int InstalledAppsModel::rowCount(const QModelIndex &parent) const
@@ -58,6 +86,18 @@ void InstalledAppsModel::selectedStateChanged(const int index, const bool select
     }
 }
 
+void InstalledAppsModel::clearSelection()
+{
+    if (m_selectedAppIndexes.isEmpty()) {
+        return;
+    }
+
+    m_selectedAppIndexes.clear();
+    if (!m_installedApps.isEmpty()) {
+        emit dataChanged(index(0, 0), index(m_installedApps.size() - 1, 0), { IsAppSelectedRole });
+    }
+}
+
 QVector<QPair<QString, QString>> InstalledAppsModel::getSelectedAppsInfo()
 {
     QVector<QPair<QString, QString>> appsInfo;
@@ -71,26 +111,36 @@ QVector<QPair<QString, QString>> InstalledAppsModel::getSelectedAppsInfo()
         appsInfo.push_back({ appName, packageName });
     }
 
-    m_selectedAppIndexes.clear();
+    clearSelection();
     return appsInfo;
 }
 
-void InstalledAppsModel::updateModel()
+void InstalledAppsModel::updateModel(bool force)
 {
 #ifdef Q_OS_ANDROID
-    QFuture<QJsonArray> future = QtConcurrent::run([]() {
+    if (m_loading) {
+        if (force) {
+            m_refreshPending = true;
+        }
+        return;
+    }
+
+    if (m_loaded && !force) {
+        return;
+    }
+
+    m_loading = true;
+    emit loadingChanged();
+
+    m_watcher.setFuture(QtConcurrent::run([]() {
         return AndroidController::instance()->getAppList();
-    });
-
-    QFutureWatcher<QJsonArray> watcher;
-    QEventLoop wait;
-    connect(&watcher, &QFutureWatcher<QJsonArray>::finished, &wait, &QEventLoop::quit);
-    watcher.setFuture(future);
-    wait.exec();
-
-    beginResetModel();
-    m_installedApps = future.result();
-    endResetModel();
+    }));
+#else
+    Q_UNUSED(force)
+    if (!m_loaded) {
+        m_loaded = true;
+        emit loadedChanged();
+    }
 #endif
 }
 

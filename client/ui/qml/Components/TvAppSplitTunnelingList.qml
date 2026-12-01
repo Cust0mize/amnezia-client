@@ -4,7 +4,6 @@ import QtQuick.Layouts
 
 import SortFilterProxyModel 0.2
 
-import InstalledAppsModel 1.0
 import Style 1.0
 
 import "../Controls2"
@@ -36,9 +35,7 @@ ListViewType {
     }
 
     Component.onCompleted: {
-        PageController.showBusyIndicator(true)
-        installedAppsModel.updateModel()
-        PageController.showBusyIndicator(false)
+        InstalledAppsModel.updateModel()
     }
 
     Connections {
@@ -49,12 +46,8 @@ ListViewType {
         }
     }
 
-    InstalledAppsModel {
-        id: installedAppsModel
-    }
-
     model: SortFilterProxyModel {
-        sourceModel: installedAppsModel
+        sourceModel: InstalledAppsModel
         filters: ValueFilter {
             enabled: !root.showSystemApps
             roleName: "isLaunchable"

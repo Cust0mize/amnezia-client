@@ -16,6 +16,7 @@ PageType {
 
     Connections {
         target: ApiNewsController
+        enabled: root.StackView.view !== null
         function onFetchNewsFinished() {
             PageController.showBusyIndicator(false)
         }

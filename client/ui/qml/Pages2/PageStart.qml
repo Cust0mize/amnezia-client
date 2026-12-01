@@ -26,12 +26,16 @@ PageType {
         function onGoToPageHome() {
             if (PageController.isStartPageVisible()) {
                 root.isTabBarShown = false
-                tabBarStackView.goToTabBarPage(PageEnum.PageSetupWizardStart)
+                tabBarStackView.clear(StackView.Immediate)
+                tabPageCache.clear()
+                var startPagePath = PageController.getPagePath(PageEnum.PageSetupWizardStart)
+                tabBarStackView.push(startPagePath, { "objectName" : startPagePath }, StackView.Immediate)
             } else {
                 root.isTabBarShown = true
                 tabBar.setCurrentIndex(0)
                 tvNavigationRail.currentIndex = TvNavigationRail.Section.Home
                 tabBarStackView.goToTabBarPage(root.isTvMode ? PageEnum.PageTvHome : PageEnum.PageHome)
+                root.preloadTabPages()
             }
         }
 
@@ -276,6 +280,30 @@ PageType {
         }
     }
 
+    function preloadTabPages() {
+        if (!root.isTabBarShown) {
+            return
+        }
+        const pages = root.isTvMode
+            ? [
+                PageEnum.PageSettingsServersList,
+                PageEnum.PageTvSplitTunneling,
+                PageEnum.PageSetupWizardConfigSource,
+                PageEnum.PageSettings
+            ]
+            : [
+                PageEnum.PageSettings,
+                PageEnum.PageSetupWizardConfigSource
+            ]
+        if ((root.isTvMode && tvNavigationRail.shareVisible)
+                || (!root.isTvMode && shareTabButton.visible)) {
+            pages.push(PageEnum.PageShare)
+        }
+        tabPageCache.startPreload(pages.map(function(page) {
+            return PageController.getPagePath(page)
+        }))
+    }
+
     function openTvSection(section) {
         switch (section) {
         case TvNavigationRail.Section.Home:
@@ -342,6 +370,9 @@ PageType {
 
             function onModelReset() {
                 tvNavigationRail.shareVisible = root.isTvMode && ServersUiController.hasServerWithWriteAccess()
+                if (tvNavigationRail.shareVisible) {
+                    root.preloadTabPages()
+                }
             }
         }
     }
@@ -371,6 +402,12 @@ PageType {
         navigationAvailable: tvNavigationRail.visible
     }
 
+    TabPageCache {
+        id: tabPageCache
+
+        anchors.fill: tabBarStackView
+    }
+
     StackViewType {
         id: tabBarStackView
 
@@ -383,22 +420,41 @@ PageType {
 
         function goToTabBarPage(page) {
             var pagePath = PageController.getPagePath(page)
+            var cachedPage = tabPageCache.getOrCreate(pagePath)
+            if (cachedPage) {
+                if (tabBarStackView.depth === 1 && tabBarStackView.currentItem === cachedPage) {
+                    return
+                }
+                if (tabBarStackView.depth > 1 && tabBarStackView.get(0) === cachedPage) {
+                    tabBarStackView.pop(null, StackView.Immediate)
+                    return
+                }
+                tabBarStackView.clear(StackView.Immediate)
+                tabBarStackView.push(cachedPage, StackView.Immediate)
+                return
+            }
             tabBarStackView.clear(StackView.Immediate)
             tabBarStackView.replace(pagePath, { "objectName" : pagePath }, StackView.Immediate)
         }
 
         Component.onCompleted: {
-            var pagePath
             if (PageController.isStartPageVisible()) {
                 root.isTabBarShown = false
-                pagePath = PageController.getPagePath(PageEnum.PageSetupWizardStart)
+                var startPagePath = PageController.getPagePath(PageEnum.PageSetupWizardStart)
+                tabBarStackView.push(startPagePath, { "objectName" : startPagePath })
             } else {
                 root.isTabBarShown = true
-                pagePath = PageController.getPagePath(root.isTvMode ? PageEnum.PageTvHome : PageEnum.PageHome)
+                var homePage = root.isTvMode ? PageEnum.PageTvHome : PageEnum.PageHome
+                var homePagePath = PageController.getPagePath(homePage)
                 ServersUiController.setProcessedServerId(ServersUiController.defaultServerId)
+                var cachedHome = tabPageCache.getOrCreate(homePagePath)
+                if (cachedHome) {
+                    tabBarStackView.push(cachedHome, StackView.Immediate)
+                } else {
+                    tabBarStackView.push(homePagePath, { "objectName" : homePagePath })
+                }
+                root.preloadTabPages()
             }
-
-            tabBarStackView.push(pagePath, { "objectName" : pagePath })
         }
     }
 
@@ -443,6 +499,9 @@ PageType {
                     if (!SettingsController.isOnTv()) {
                         var hasServerWithWriteAccess = ServersUiController.hasServerWithWriteAccess()
                         shareTabButton.visible = hasServerWithWriteAccess
+                        if (hasServerWithWriteAccess) {
+                            root.preloadTabPages()
+                        }
                     }
                 }
             }
