@@ -67,6 +67,10 @@ AbstractButton {
             }
         }
 
+        FocusRingType {
+            visible: root.visualFocus
+        }
+
         RecommendationBadgeType {
             x: 16
             y: -root.badgeOffset
@@ -91,10 +95,6 @@ AbstractButton {
         HoverHandler {
             cursorShape: Qt.PointingHandCursor
             enabled: root.enabled
-        }
-
-        FocusRingType {
-            visible: root.visualFocus
         }
     }
 

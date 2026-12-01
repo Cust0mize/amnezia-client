@@ -3,7 +3,10 @@ import QtQuick
 Item {
     id: root
 
-    visible: false
+    visible: true
+    opacity: 0
+    enabled: false
+    z: -1
 
     property var _pages: ({})
     property var _components: ({})
@@ -11,6 +14,28 @@ Item {
     property var _queue: []
     property bool _preloading: false
     property int _generation: 0
+
+    onWidthChanged: _syncPageSizes()
+    onHeightChanged: _syncPageSizes()
+
+    function _syncPageSizes() {
+        const keys = Object.keys(root._pages)
+        for (let i = 0; i < keys.length; i++) {
+            const page = root._pages[keys[i]]
+            if (page && page.parent === root) {
+                page.width = root.width
+                page.height = root.height
+            }
+        }
+    }
+
+    function _pageProperties(pagePath) {
+        return {
+            "objectName": pagePath,
+            "width": root.width,
+            "height": root.height
+        }
+    }
 
     function getOrCreate(pagePath) {
         if (root._pages[pagePath]) {
@@ -38,7 +63,7 @@ Item {
         }
 
         if (comp.status === Component.Ready) {
-            const obj = comp.createObject(root, { "objectName": pagePath })
+            const obj = comp.createObject(root, root._pageProperties(pagePath))
             if (obj) {
                 root._pages[pagePath] = obj
                 delete root._components[pagePath]
@@ -139,7 +164,7 @@ Item {
             return
         }
 
-        const incubator = comp.incubateObject(root, { "objectName": pagePath }, Qt.Asynchronous)
+        const incubator = comp.incubateObject(root, root._pageProperties(pagePath), Qt.Asynchronous)
         if (!incubator) {
             delete root._components[pagePath]
             root._preloading = false

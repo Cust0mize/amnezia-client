@@ -55,6 +55,8 @@ ListViewType {
         }
     }
 
+    reuseItems: true
+
     header: ColumnLayout {
         width: root.width
         spacing: 0
@@ -113,12 +115,15 @@ ListViewType {
         width: root.width
 
         text: appName
-        enabled: root.currentMode !== 0
+        opacity: root.currentMode !== 0 ? 1.0 : 0.4
         checked: isAdded
 
         onToggled: {
             const added = checked
             checked = Qt.binding(function() { return appCheckBox.isAdded })
+            if (root.currentMode === 0) {
+                return
+            }
             if (ConnectionController.isConnected) {
                 root.blockedByConnection()
                 return

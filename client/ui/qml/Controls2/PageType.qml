@@ -30,17 +30,18 @@ Item {
                 return
             }
         }
-        if (SettingsController.isTvMode() && root.isTvNavigationFocused()) {
+        if (SettingsController.isTvMode()) {
+            if (!root.isTvNavigationFocused()) {
+                root.focusFirstTvItem()
+                Qt.callLater(function() {
+                    if (!root.isTvNavigationFocused()) {
+                        root.focusFirstTvItem()
+                    }
+                })
+            }
             return
         }
         root.initialFocusItem.forceActiveFocus()
-        if (SettingsController.isTvMode()) {
-            Qt.callLater(function() {
-                if (!root.isTvNavigationFocused()) {
-                    root.focusFirstTvItem()
-                }
-            })
-        }
     }
 
     function isTvNavigationFocused() {

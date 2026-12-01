@@ -48,13 +48,6 @@ Rectangle {
         }
     }
 
-    function openPendingSection() {
-        if (navigationDelay.running) {
-            navigationDelay.stop()
-            root.sectionRequested(root.currentIndex)
-        }
-    }
-
     Connections {
         target: root.Window.window
 
@@ -75,13 +68,6 @@ Rectangle {
                 }
             }
         }
-    }
-
-    Timer {
-        id: navigationDelay
-
-        interval: 150
-        onTriggered: root.sectionRequested(root.currentIndex)
     }
 
     Rectangle {
@@ -171,24 +157,20 @@ Rectangle {
                     icon.color: sectionDelegate.isCurrent ? AmneziaStyle.color.accentLight : AmneziaStyle.color.iconSecondary
 
                     Keys.onRightPressed: {
-                        root.openPendingSection()
                         root.contentRequested()
                     }
 
                     onActiveFocusChanged: {
                         if (activeFocus && root.focusInside && !root.redirectPending && root.currentIndex !== sectionDelegate.index) {
                             root.currentIndex = sectionDelegate.index
-                            navigationDelay.restart()
+                            root.sectionRequested(root.currentIndex)
                         }
                     }
 
                     onClicked: {
                         if (root.currentIndex !== sectionDelegate.index || !root.focusInside) {
                             root.currentIndex = sectionDelegate.index
-                            navigationDelay.stop()
                             root.sectionRequested(root.currentIndex)
-                        } else {
-                            root.openPendingSection()
                         }
                         root.contentRequested()
                     }
